@@ -25,6 +25,7 @@ Then edit your opencode.json with this line near the top of the json:-
 ```
 
 Save then launch OpenCode.
+Check that the extension is enabled in "Settings".
 
 # Usage
 

@@ -336,3 +336,23 @@ test("the whole tree folds and unfolds", () => {
   toggleTree(state)
   assert.equal(state.treeCollapsed, false)
 })
+
+test("holdsOpen: only the group that contains the open session says so", () => {
+  const state = structuredClone(initialState)
+  const id = addSection(state, "CODING")!
+  const open = { ...entry("a", "ready", { idle: 5 }), projectKey: "local\nP1", selected: true }
+  const other = { ...entry("b", "ready", { idle: 4 }), projectKey: "local\nP1" }
+  const loose = entry("c", "ready", { idle: 3 })
+
+  pinProject(state, "local\nP1", "Demo", id)
+  assign(state, loose.key, id)
+  const view = arrange([open, other, loose], state)
+  assert.equal(view.treeHoldsOpen, true)
+  assert.equal(view.sections[0].holdsOpen, true)
+  assert.equal(view.sections[0].projects[0].holdsOpen, true)
+  assert.equal(view.recent.holdsOpen, false)
+
+  const elsewhere = arrange([{ ...open, selected: false }, other, { ...loose, selected: true }], state)
+  assert.equal(elsewhere.sections[0].projects[0].holdsOpen, false)
+  assert.equal(elsewhere.sections[0].holdsOpen, true)
+})

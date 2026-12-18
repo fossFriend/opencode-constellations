@@ -321,7 +321,7 @@ async function listScenario() {
   console.log("== Right-click menus and sections")
   rightClick(q(".ocsb-scroll"))
   await tick()
-  check(JSON.stringify(menuItems()) === '["New session","New constellation…"]', "right-click on the list offers New session and New Constellation")
+  check(JSON.stringify(menuItems()) === '["New session","New constellation…"]', "right-click on the list offers New session and New section")
   choose("New session")
   await tick()
   check(app.log.commands[0] === "session.new" && q("[data-ocsb-menu]") === null, "New session runs the app's command and closes the menu")
@@ -331,7 +331,7 @@ async function listScenario() {
   app.answers.prompt.push("  Work  ")
   choose("New constellation…")
   await tick()
-  check(app.state.sections.length === 1 && app.state.sections[0].name === "Work", "New Constellation asks for a name and creates the section")
+  check(app.state.sections.length === 1 && app.state.sections[0].name === "Work", "New section asks for a name and creates the section")
   check(!!sectionGroup("Work") && sectionGroup("Work").querySelector(".ocsb-note").textContent === "Drop projects or sessions here", "the empty section shows with a hint")
   const order = qa("[data-ocsb-root] .ocsb-scroll [data-group]").map((n) => n.dataset.group)
   check(JSON.stringify(order) === '["needs","section","recent","archived"]', "groups are ordered: Needs attention, sections, Recent, Archived")
@@ -358,9 +358,16 @@ async function listScenario() {
   check(rowsOf(sectionGroup("Work")).length === 0 && sectionGroup("Work").querySelector(".ocsb-head").hasAttribute("data-collapsed"), "a section collapses from its header")
   app.setCurrent({ id: "s-read", server: server.ref })
   await tick()
-  check(JSON.stringify(rowsOf(sectionGroup("Work"))) === '["Read already"]' && row("Read already").dataset.state === "active", "a collapsed section still shows the open session")
+  check(rowsOf(sectionGroup("Work")).length === 0 && !row("Read already"), "a collapsed section hides the open session too")
+  check(qa("[data-ocsb-root] .ocsb-eye").length === 1 && !!sectionGroup("Work").querySelector(".ocsb-head .ocsb-eye"), "one eye, on the collapsed section's header, says the open session is inside")
   app.setCurrent(undefined)
+  await tick()
+  check(qa("[data-ocsb-root] .ocsb-eye").length === 0, "with no open session there is no eye")
+  app.setCurrent({ id: "s-read", server: server.ref })
   sectionGroup("Work").querySelector("button.ocsb-head").click()
+  await tick()
+  check(row("Read already").dataset.state === "active" && qa("[data-ocsb-root] .ocsb-eye").length === 0, "opening the section shows the open session and the eye goes")
+  app.setCurrent(undefined)
   await tick()
 
   // Tree shape: every session in a constellation has a dot; the + sits on the title line.
@@ -383,6 +390,25 @@ async function listScenario() {
   })
   await tick()
 
+  // A folded project hides its sessions, the open one included, and takes the eye.
+  const homeID = app.state.sections[0].id
+  app.ctx.stores.sidebar.update((draft) => {
+    delete draft.assigned["local\ns-read"]
+    draft.projects["local\np1"] = { section: homeID, name: "Demo project", open: true }
+  })
+  app.setCurrent({ id: "s-read", server: server.ref })
+  await tick()
+  check(row("Read already").dataset.state === "active" && qa("[data-ocsb-root] .ocsb-eye").length === 0, "an open project shows the open session and no eye")
+  qa("[data-ocsb-root] .ocsb-project button.ocsb-head")[0].click()
+  await tick()
+  check(!row("Read already") && qa("[data-ocsb-root] .ocsb-eye").length === 1 && !!q("[data-ocsb-root] .ocsb-project .ocsb-head .ocsb-eye"), "a folded project hides the open session and holds the only eye")
+  app.setCurrent(undefined)
+  app.ctx.stores.sidebar.update((draft) => {
+    delete draft.projects["local\np1"]
+    draft.assigned["local\ns-read"] = homeID
+  })
+  await tick()
+
   // The whole Constellations block folds from its title; the open session stays listed.
   const treeHead = () => q("[data-ocsb-root] .ocsb-tree-title button.ocsb-head")
   check(!!treeHead() && treeHead().getAttribute("aria-expanded") === "true", "the Constellations title is a toggle, open at first")
@@ -393,7 +419,8 @@ async function listScenario() {
   check(!!group("recent"), "Recent stays when the Constellations block is folded")
   app.setCurrent({ id: "s-read", server: server.ref })
   await tick()
-  check(row("Read already").dataset.state === "active", "a folded block still lists the open session")
+  check(!row("Read already") && qa('[data-ocsb-root] [data-group="section"]').length === 0, "a folded block hides the open session too")
+  check(qa("[data-ocsb-root] .ocsb-eye").length === 1 && !!treeHead().querySelector(".ocsb-eye"), "one eye, on the Constellations title, says the open session is inside")
   app.setCurrent(undefined)
   treeHead().click()
   await tick()
@@ -827,7 +854,7 @@ async function settingsScenario() {
   app.answers.prompt.push("From palette")
   commands[0].run()
   await tick()
-  check(app.state.sections[0]?.name === "From palette" && !!sectionGroup("From palette"), "the New Constellation command creates a section")
+  check(app.state.sections[0]?.name === "From palette" && !!sectionGroup("From palette"), "the New section command creates a section")
   const view = createRoot(() => page.render({}))
   await tick()
   check(view.dataset.ui === "SettingsLayout" && view.textContent.includes("From palette") && view.textContent.includes("0 sessions"), "the page lists the sections with their session counts")

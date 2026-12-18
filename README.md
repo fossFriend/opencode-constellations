@@ -30,7 +30,7 @@ Check that the extension is enabled in "Settings".
 
 # Usage
 
-Straight away you should see a new section for Constellations just above Recents. Constellations uses a virtual file system, so it is non destructive on your project and session list.
+Straight away you should see a new section for Constellations just above Recent. Constellations uses a virtual file system, so it is non destructive on your project and session list.
 
 <img width="361" height="294" alt="ScreenRecord_20261218-085829" src="https://github.com/user-attachments/assets/b2fcd07c-a1b7-4fda-ad3b-8b03aec5db74" />
 

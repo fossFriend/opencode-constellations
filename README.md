@@ -1,6 +1,8 @@
 # opencode-constellations
 Proof of concept for higher level project management in OpenCode's main sidebar
 
+Credit goes to https://github.com/quietwell/opencode-ui-tweaks for the base code.
+
 Tested on OpenCode v2.5.1.0
 
 Motivation: High level Project Management is an important part of keeping cognitive load down when a dev has many projects running. Flat lists for projects and sessions drive up that cognitive load when looking for an project or session, but also the current lists don't show what projects are related to each other.

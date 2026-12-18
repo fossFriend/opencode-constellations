@@ -1,5 +1,5 @@
 # opencode-constellations
-Proof of concept for higher order project management in OpenCode's main sidebar
+Proof of concept for higher level project management in OpenCode's main sidebar
 
 Tested on OpenCode v2.5.1.0
 

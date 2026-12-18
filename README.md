@@ -1,7 +1,7 @@
 # opencode-constellations
 Proof of concept for higher level project management in OpenCode's main sidebar
 
-Credit goes to https://github.com/quietwell/opencode-ui-tweaks for the base code.
+Credit goes to https://github.com/quietwell/opencode-ui-tweaks for the base code, and to Claudius for a superb collab.
 
 Tested on OpenCode v2.5.1.0
 

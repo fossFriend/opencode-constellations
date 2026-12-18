@@ -34,6 +34,8 @@ Constellations uses a collapsible tree, so you can navigate down to session entr
 
 <img width="652" height="737" alt="Screenshot_20261218-092622" src="https://github.com/user-attachments/assets/90a17d69-c2cd-45d0-a3a4-b215c7249177" />
 
+The beauty about this little addon is you can use any name you wish for a given grouping or constellation of projects without losing your session list for a given project.
 
+<img width="354" height="186" alt="ScreenRecord_20261218-094050" src="https://github.com/user-attachments/assets/9b574809-d158-4aa7-91bf-286a224fbca0" />
 
-
+If you find value in this addon, please upvote on OpenCode's repo.

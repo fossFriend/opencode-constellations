@@ -5,7 +5,9 @@ Credit goes to https://github.com/quietwell/opencode-ui-tweaks for the base code
 
 Tested on OpenCode v2.5.1.0
 
-Motivation: High level Project Management is an important part of keeping cognitive load down when a dev has many projects running. Flat lists for projects and sessions drive up that cognitive load when looking for an project or session, but also the current lists don't show what projects are related to each other.
+# Motivation: 
+
+High level Project Management is an important part of keeping cognitive load down when a dev has many projects running. Flat lists for projects and sessions drive up that cognitive load when looking for an project or session, but also the current lists don't show what projects are related to each other.
 
 When a dev is working on a similar themed project there is no way to group them in a friendly easy to access way. This is where "Constellations" was born, a concept addon that I hope will be useful for those with a Project Manager mindset.
 
@@ -23,6 +25,8 @@ Then edit your opencode.json with this line near the top of the json:-
 ```
 
 Save then launch OpenCode.
+
+# Usage
 
 Straight away you should see a new section for Constellations just above Recents. Constellations uses a virtual file system, so it is non destructive on your project and session list.
 

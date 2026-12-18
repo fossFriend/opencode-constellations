@@ -36,9 +36,9 @@ Straight away you should see a new section for Constellations just above Recent.
 
 Simply click the + button to create a new constellation, for example "Desktop" to keep all your desktop projects grouped together.
 
-Once that is done, you can add existing projects in one of two way. Click and drag from the home project list onto the Desktop entry, or right click on the project name, and you will see "Add to Constellation", then if you added "Desktop" earlier, click that entry and your project will be added immediately.
+Once that is done, you can add existing projects in one of two ways. Click and drag from the home project list onto the Desktop entry, or right click on the project name, and you will see "Add to Constellation", then if you added "Desktop" earlier, click that entry and your project will be added immediately.
 
-Constellations uses a collapsible tree, so you can navigate down to session entries, collapse and expand any node on the tree at will, as well as close the tree itself to save some space for when you need more space for your Recents.
+Constellations uses a collapsible tree, so you can navigate down to session entries, collapse and expand any node on the tree at will, as well as close the tree itself to save some space for when you need more space for your Recent list.
 
 <img width="652" height="737" alt="Screenshot_20261218-092622" src="https://github.com/user-attachments/assets/90a17d69-c2cd-45d0-a3a4-b215c7249177" />
 

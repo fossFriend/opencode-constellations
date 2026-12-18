@@ -53,10 +53,6 @@ export function SidebarList(props: { ctx: Context; inbox: Inbox; store: Persiste
   // Where a drop would land: `into:<section>` or `into:recent` for a session, `before:`/`after:<section>` for a section.
   const [dropOn, setDropOn] = createSignal<string>()
 
-  // The open session stays listed when the whole block is folded, as it does in a folded section.
-  const treeOpenRows = () =>
-    view().sections.flatMap((item) => [...item.rows, ...item.projects.flatMap((node) => node.rows)]).filter((entry) => entry.selected)
-
   const treeMarks = () =>
     view().sections.reduce(
       (sum, item) => ({
@@ -451,6 +447,7 @@ export function SidebarList(props: { ctx: Context; inbox: Inbox; store: Persiste
             label={t("tree.title")}
             strong
             marks={store.value.treeCollapsed ? treeMarks() : undefined}
+            holdsOpen={store.value.treeCollapsed && view().treeHoldsOpen}
             collapsed={store.value.treeCollapsed}
             onToggle={() => store.update((draft) => void toggleTree(draft))}
             onMenu={(event) => menu.open(event, backgroundEntries())}
@@ -467,7 +464,7 @@ export function SidebarList(props: { ctx: Context; inbox: Inbox; store: Persiste
           </button>
         </div>
 
-        <Show when={!store.value.treeCollapsed} fallback={<div class="ocsb-rows ocsb-branch">{rows(treeOpenRows, { node: true })}</div>}>
+        <Show when={!store.value.treeCollapsed}>
         <div class="ocsb-branch ocsb-sections">
         <For each={store.value.sections.map((section) => section.id)}>
           {(id) => {
@@ -498,6 +495,7 @@ export function SidebarList(props: { ctx: Context; inbox: Inbox; store: Persiste
                       label={group().section.name}
                       count={group().rows.length + group().projects.length}
                       marks={group().section.collapsed ? group() : undefined}
+                      holdsOpen={group().section.collapsed && group().holdsOpen}
                       collapsed={group().section.collapsed}
                       onToggle={() => store.update((draft) => void toggleSection(draft, id))}
                       onMenu={(event) => menu.open(event, sectionEntries(group().section))}
@@ -516,6 +514,7 @@ export function SidebarList(props: { ctx: Context; inbox: Inbox; store: Persiste
                                     label={node().name}
                                     count={node().rows.length}
                                     marks={node().open ? undefined : node()}
+                                    holdsOpen={!node().open && node().holdsOpen}
                                     collapsed={!node().open}
                                     onToggle={() => store.update((draft) => void toggleProject(draft, key))}
                                     onMenu={(event) => {
@@ -528,22 +527,18 @@ export function SidebarList(props: { ctx: Context; inbox: Inbox; store: Persiste
                                     }}
                                     onDragEnd={endDrag}
                                   />
-                                  <div class="ocsb-rows ocsb-branch">{rows(() => visibleRows(node().rows, !node().open), { node: true, compact: true })}</div>
+                                  <Show when={node().open}>
+                                    <div class="ocsb-rows ocsb-branch">{rows(() => node().rows, { node: true, compact: true })}</div>
+                                  </Show>
                                 </div>
                               )}
                             </Show>
                           )}
                         </For>
                       </Show>
-                      {rows(() =>
-                        visibleRows(
-                          group().section.collapsed
-                            ? [...group().rows, ...group().projects.flatMap((node) => node.rows)]
-                            : group().rows,
-                          group().section.collapsed,
-                        ),
-                        { node: true },
-                      )}
+                      <Show when={!group().section.collapsed}>
+                        {rows(() => group().rows, { node: true })}
+                      </Show>
                       <Show
                         when={!group().section.collapsed && group().rows.length + group().projects.length === 0}
                       >
@@ -641,6 +636,8 @@ function GroupHead(props: {
   marks?: Pick<Group, "unread" | "working" | "attention">
   tone?: "warning"
   strong?: boolean
+  /** Shown when this folder is folded and the open session is inside it. */
+  holdsOpen?: boolean
   collapsed?: boolean
   onToggle?: () => void
   onMenu?: (event: MouseEvent) => void
@@ -664,6 +661,25 @@ function GroupHead(props: {
       </Show>
       <Show when={props.marks?.unread}>
         <span class="ocsb-status" data-status="done" aria-hidden="true" />
+      </Show>
+      <Show when={props.holdsOpen}>
+        <svg
+          class="ocsb-eye"
+          viewBox="0 0 24 24"
+          width="14"
+          height="14"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          role="img"
+          aria-label={props.ctx.t("pill.open")}
+        >
+          <title>{props.ctx.t("pill.open")}</title>
+          <path d="M1.5 12s4-7 10.5-7 10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12z" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
       </Show>
     </>
   )

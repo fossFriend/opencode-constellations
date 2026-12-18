@@ -664,3 +664,11 @@ button.ocsb-head:hover {
 .ocsb-row[data-compact] {
   padding-block: 6px;
 }
+
+/* Marks the one folded folder that holds the open session; the row highlight stays on the session alone. */
+.ocsb-eye {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  color: var(--ocsb-text);
+  opacity: 0.85;
+}

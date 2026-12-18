@@ -247,6 +247,8 @@ export type Group = {
   working: number
   /** Sessions waiting on an approval or an answer; only counted where they stay in place. */
   attention: number
+  /** The open session is one of these rows. */
+  holdsOpen: boolean
 }
 
 export type ProjectNode = Group & { key: string; name: string; open: boolean }
@@ -255,6 +257,8 @@ export type View = {
   /** Waiting on an approval or an answer, longest wait first. Empty when such sessions stay in place. */
   needs: Entry[]
   sections: (Group & { section: Section; projects: ProjectNode[] })[]
+  /** The open session sits somewhere in the sections. */
+  treeHoldsOpen: boolean
   /** Sessions without a section. `more` says the list was cut at `RECENT_LIMIT`; `total` counts all of them. */
   recent: Group & { more: boolean; total: number }
   archived: Group
@@ -278,6 +282,7 @@ const group = (rows: Entry[]): Group => ({
   unread: rows.filter((entry) => entry.status === "done" || entry.status === "failed").length,
   working: rows.filter((entry) => entry.status === "working").length,
   attention: rows.filter(waiting).length,
+  holdsOpen: rows.some((entry) => entry.selected),
 })
 
 /**
@@ -319,32 +324,36 @@ export function arrange(entries: readonly Entry[], state: State): View {
     ? recent
     : recent.filter((entry, at) => at < RECENT_LIMIT || entry.selected || entry.status !== "ready")
 
+  const sections = state.sections.map((section) => {
+    const projects: ProjectNode[] = [...byProject]
+      .filter(([key]) => state.projects[key].section === section.id)
+      .map(([key, rows]) => ({
+        key,
+        name: state.projects[key].name,
+        open: state.projects[key].open,
+        ...group(rows.toSorted(newestFirst)),
+      }))
+      .toSorted((a, b) => a.name.localeCompare(b.name))
+    const own = group(bySection.get(section.id)!.toSorted(newestFirst))
+    const total = (pick: "unread" | "working" | "attention") =>
+      own[pick] + projects.reduce((sum, node) => sum + node[pick], 0)
+
+    // The marks of a folded section count its projects' sessions too.
+    return {
+      section,
+      ...own,
+      unread: total("unread"),
+      working: total("working"),
+      attention: total("attention"),
+      holdsOpen: own.holdsOpen || projects.some((node) => node.holdsOpen),
+      projects,
+    }
+  })
+
   return {
     needs: needs.toSorted((a, b) => (a.since ?? Infinity) - (b.since ?? Infinity)),
-    sections: state.sections.map((section) => {
-      const projects: ProjectNode[] = [...byProject]
-        .filter(([key]) => state.projects[key].section === section.id)
-        .map(([key, rows]) => ({
-          key,
-          name: state.projects[key].name,
-          open: state.projects[key].open,
-          ...group(rows.toSorted(newestFirst)),
-        }))
-        .toSorted((a, b) => a.name.localeCompare(b.name))
-      const own = group(bySection.get(section.id)!.toSorted(newestFirst))
-      const total = (pick: "unread" | "working" | "attention") =>
-        own[pick] + projects.reduce((sum, node) => sum + node[pick], 0)
-
-      // The marks of a folded section count its projects' sessions too.
-      return {
-        section,
-        ...own,
-        unread: total("unread"),
-        working: total("working"),
-        attention: total("attention"),
-        projects,
-      }
-    }),
+    sections,
+    treeHoldsOpen: sections.some((item) => item.holdsOpen),
     recent: { ...group(shown), more: recent.length > RECENT_LIMIT, total: recent.length },
     archived: group(
       archived.toSorted((a, b) => (b.session.time.archived ?? 0) - (a.session.time.archived ?? 0)),
